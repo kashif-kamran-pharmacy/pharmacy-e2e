@@ -1,0 +1,38 @@
+name: pharmacy-e2e
+
+services:
+  # Data lives in RAM: restarting the container wipes it.
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: e2e
+      POSTGRES_PASSWORD: e2e
+      POSTGRES_DB: prescriber_portal_e2e
+    command: ["postgres", "-c", "fsync=off", "-c", "synchronous_commit=off", "-c", "full_page_writes=off"]
+    ports: ["5433:5432"]
+    tmpfs: ["/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U e2e -d prescriber_portal_e2e"]
+      interval: 2s
+      retries: 30
+
+  # Stands in for AWS S3. Bucket name matches S3_BUCKET in backend/env.e2e.
+  s3:
+    image: adobe/s3mock:3.12.0
+    environment:
+      initialBuckets: pharmacy-e2e
+      JAVA_TOOL_OPTIONS: "-Xmx160m -XX:TieredStopAtLevel=1 -XX:MaxMetaspaceSize=128m"
+    ports: ["9090:9090"]
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:9090"]
+      interval: 2s
+      retries: 30
+
+  # Catches every email the backend sends (stubs.ts reroutes SendGrid here). UI and API on :8025.
+  mailpit:
+    image: axllent/mailpit:v1.27
+    ports: ["8025:8025", "1025:1025"]
+    healthcheck:
+      test: ["CMD", "/mailpit", "readyz"]
+      interval: 2s
+      retries: 30

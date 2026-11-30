@@ -1,0 +1,9 @@
+[
+  {
+    "code": "UC-00001",
+    "name": "Pharmacy publishes an announcement and a prescriber sees it",
+    "description": "The pharmacy admin publishes an announcement to all clinics from Announcements > Manage, and it shows Active. The prescriber, signed in to Johnson Medical Clinic in another browser, finds it in Announcements.",
+    "apps": ["pharmacy-web", "prescriber-web"],
+    "file": "uc-00001.announcement-reaches-prescriber.spec.ts"
+  }
+]
