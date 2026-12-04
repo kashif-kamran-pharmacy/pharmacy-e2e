@@ -5,11 +5,20 @@ import { localStack } from "../shared/web/browser";
 import { local, ports } from "../shared/stack";
 
 // One browser context per persona, so each keeps its own login, side by side like two people at two desks.
-const signedIn = (persona: Persona) =>
-  async ({ browser }: { browser: Browser }, use: (page: Page) => Promise<void>) => {
+const signedIn =
+  (persona: Persona) =>
+  async (
+    { browser }: { browser: Browser },
+    use: (page: Page) => Promise<void>,
+  ) => {
     const context = await browser.newContext({ baseURL: local(ports.web) });
     await localStack(context);
     const page = await context.newPage();
+    // Announcements (UC-00001 publishes some) pop up over the page after sign-in; close them whenever they show.
+    await page.addLocatorHandler(
+      page.locator("div.fixed.inset-0").getByRole("button", { name: "Close" }),
+      (close) => close.click(),
+    );
     await logIn(page, persona);
     await use(page);
     await context.close();

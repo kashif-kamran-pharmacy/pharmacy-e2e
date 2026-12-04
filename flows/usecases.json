@@ -3,7 +3,32 @@
     "code": "UC-00001",
     "name": "Pharmacy publishes an announcement and a prescriber sees it",
     "description": "The pharmacy admin publishes an announcement to all clinics from Announcements > Manage, and it shows Active. The prescriber, signed in to Johnson Medical Clinic in another browser, finds it in Announcements.",
-    "apps": ["pharmacy-web", "prescriber-web"],
+    "apps": [
+      "pharmacy-web",
+      "prescriber-web"
+    ],
     "file": "uc-00001.announcement-reaches-prescriber.spec.ts"
+  },
+  {
+    "code": "UC-00002",
+    "name": "A clinic's EMR places an order and the prescriber signs it from a link",
+    "description": "The pharmacy admin lets Johnson Medical Clinic have API keys. The clinic admin creates a key in Settings > API keys and gives it to their EMR. The EMR creates the patient and places the order through the partner API, then asks for a signing link. The prescriber opens the link without logging in, draws a signature and sends the order. The pharmacy sees it in Orders, and the clinic admin sees the EMR's calls under Usage.",
+    "apps": [
+      "pharmacy-web",
+      "prescriber-web",
+      "external-api"
+    ],
+    "file": "uc-00002.emr-order-signed-from-link.spec.ts"
+  },
+  {
+    "code": "UC-00003",
+    "name": "A clinic pauses, resumes and revokes its EMR's key",
+    "description": "The clinic admin creates a key and the EMR connects with it. While the key is paused the EMR is refused; once resumed it works again; once revoked it is refused for good.",
+    "apps": [
+      "pharmacy-web",
+      "prescriber-web",
+      "external-api"
+    ],
+    "file": "uc-00003.clinic-pauses-emr-key.spec.ts"
   }
 ]

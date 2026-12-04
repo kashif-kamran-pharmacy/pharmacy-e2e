@@ -28,6 +28,8 @@ export default defineConfig({
     { name: "pharmacy-session", testDir: "apps/pharmacy-web/setup", testMatch: "session.setup.ts", use: web },
     { name: "pharmacy-web", testDir: "apps/pharmacy-web/tests", dependencies: ["pharmacy-session"], use: { ...web, storageState: pharmacySession } },
     { name: "prescriber-web", testDir: "apps/prescriber-web/tests", use: web },
+    // No browser: an EMR calling the partner API over HTTP.
+    { name: "external-api", testDir: "apps/external-api/tests", use: { baseURL: local(ports.partnerApi) } },
     // Registered in flows/usecases.json; run.ts picks the files.
     { name: "usecases", testDir: "flows/usecases", timeout: 120_000, use: browser },
   ],

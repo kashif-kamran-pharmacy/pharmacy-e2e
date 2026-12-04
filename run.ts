@@ -1,4 +1,4 @@
-// Usage: npm run e2e -- <pharmacy-web|prescriber-web|up|usecases|UC-00000...> [--fresh] [--speed <ms>] [playwright args]
+// Usage: npm run e2e -- <pharmacy-web|prescriber-web|external-api|up|usecases|UC-00000...> [--fresh] [--speed <ms>] [playwright args]
 //   e.g. npm run e2e -- pharmacy-web --headed      npm run e2e -- UC-00001 --headed --speed 500
 // Data from earlier runs is kept; --fresh wipes Postgres and Mailpit and seeds again.
 // Tests the working copies next to this folder (prescriber-portal-server, prescriber-portal-client) as they are on disk.
@@ -25,7 +25,7 @@ const webDir = path.join(root, ".state", "web");
 const compose = ["compose", "-f", path.join(root, "infrastructure", "docker-compose.yml")];
 
 // Each portal is a set of roles on the one client build; a target runs its folder's tests.
-const portals = ["pharmacy-web", "prescriber-web"];
+const portals = ["pharmacy-web", "prescriber-web", "external-api"];
 
 const args = process.argv.slice(2);
 const fresh = args.includes("--fresh");
@@ -91,6 +91,7 @@ const serverEnv: NodeJS.ProcessEnv = {
 };
 const backendUrl = local(ports.backend);
 const webUrl = local(ports.web);
+const partnerUrl = local(ports.partnerApi);
 const webEnv: NodeJS.ProcessEnv = {
   ...base,
   NODE_ENV: "production",
@@ -206,9 +207,26 @@ async function main() {
     { ...serverEnv, E2E_GUARD: "preload" },
   );
 
+  step(`Starting the partner API on :${ports.partnerApi} (from source)`);
+  if (await up(partnerUrl)) fail(`:${ports.partnerApi} is already in use (stale partner API, or yarn start:dev of external-api?)`);
+  start(
+    process.execPath,
+    [
+      "-r", register("ts-node/register/transpile-only"),
+      "-r", register("tsconfig-paths/register"),
+      "-r", path.join(root, "infrastructure", "backend", "guard.cjs"),
+      "-r", path.join(root, "infrastructure", "backend", "stubs.cjs"),
+      path.join("apps", "external-api", "src", "main.ts"),
+    ],
+    serverDir,
+    "partner-api.log",
+    { ...serverEnv, EXTERNAL_API_PORT: String(ports.partnerApi), E2E_GUARD: "preload" },
+  );
+
   step("Building the client (skipped when unchanged)");
   await buildWeb();
   await waitFor(backendUrl, "backend.log", 240);
+  await waitFor(`${partnerUrl}/docs`, "partner-api.log", 240);
 
   step(`Serving the client on :${ports.web}`);
   if (await up(webUrl)) fail(`:${ports.web} is already in use`);
@@ -220,6 +238,7 @@ async function main() {
     console.log(`  Portal    ${webUrl}/auth/signin`);
     for (const p of Object.values(personas)) console.log(`            ${p.role.padEnd(16)} ${p.email} / ${p.password}`);
     console.log(`  Backend   ${backendUrl}  (Swagger at /api)`);
+    console.log(`  Partner   ${partnerUrl}  (docs at /docs)`);
     console.log(`  Mailpit   ${local(ports.mailpit)}  (every email the backend sends)`);
     console.log(`  Logs      ${logs}`);
     return;

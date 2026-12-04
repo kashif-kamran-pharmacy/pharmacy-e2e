@@ -4,7 +4,7 @@ import path from "node:path";
 
 export const usecasesDir = path.join(__dirname, "usecases");
 const registryPath = path.join(__dirname, "usecases.json");
-const apps = ["pharmacy-web", "prescriber-web"];
+const apps = ["pharmacy-web", "prescriber-web", "external-api"];
 const codePattern = /^UC-\d{5}$/;
 const filePattern = /^uc-(\d{5})\.[a-z0-9]+(?:-[a-z0-9]+)*\.spec\.ts$/;
 
